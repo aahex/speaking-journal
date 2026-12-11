@@ -7,19 +7,19 @@ function loadFavorites() {
   } catch (_) { return new Set(); }
 }
 let favorites = loadFavorites();
-function persistFavorites(next) {
-  if (!demo) localStorage.setItem(FAVORITES_KEY, JSON.stringify([...next]));
-  favorites = next;
+async function persistFavorites(next) {
+  const previous = favorites; favorites = next;
+  try { await save(); } catch (err) { favorites = previous; throw err; }
 }
 function favoriteId(r) { return r.date + '#' + r.number; }
 function favoriteButton(r) {
   const id = encodeURIComponent(favoriteId(r)), selected = favorites.has(favoriteId(r));
   return `<button type="button" class="favorite-btn${selected?' selected':''}" data-favorite="${id}" aria-label="${selected?'取消收藏':'收藏'}第 ${e(r.number)} 题" aria-pressed="${selected}" title="${selected?'取消收藏':'收藏句子'}">${uiIcon('star')}</button>`;
 }
-function setFavorite(id, selected) {
+async function setFavorite(id, selected) {
   const next = new Set(favorites);
   if (selected) next.add(id); else next.delete(id);
-  persistFavorites(next);
+  await persistFavorites(next);
 }
 function favoriteRecords() {
   return records.filter(r => favorites.has(favoriteId(r))).sort((a,b)=>b.number-a.number||b.date.localeCompare(a.date));
@@ -45,17 +45,17 @@ function favoritesPage() {
   }).join(''):blank('还没有收藏的句子','在「每日记录」中点击推荐表达旁的星标，即可收藏。')}</div><p id="favoritesMessage" role="status"></p>`;
   document.getElementById('favoritesCSV').onclick=downloadFavoritesCSV;
   document.getElementById('favoritesJSON').onclick=downloadFavoritesJSON;
-  document.querySelectorAll('[data-unfavorite]').forEach(button=>button.onclick=()=>{
-    try { setFavorite(decodeURIComponent(button.dataset.unfavorite),false); favoritesPage(); }
+  document.querySelectorAll('[data-unfavorite]').forEach(button=>button.onclick=async()=>{
+    try { await setFavorite(decodeURIComponent(button.dataset.unfavorite),false); favoritesPage(); }
     catch (_) { document.getElementById('favoritesMessage').textContent='收藏状态保存失败，请检查浏览器存储空间。'; }
   });
 }
-document.addEventListener('click', ev=>{
+document.addEventListener('click', async ev=>{
   const button=ev.target.closest('[data-favorite]');
   if (!button) return;
   const id=decodeURIComponent(button.dataset.favorite), selected=!favorites.has(id);
   try {
-    setFavorite(id,selected);
+    await setFavorite(id,selected);
     button.classList.toggle('selected',selected);
     button.setAttribute('aria-pressed',String(selected));
     const r=records.find(x=>favoriteId(x)===id);
@@ -63,3 +63,4 @@ document.addEventListener('click', ev=>{
     button.title=selected?'取消收藏':'收藏句子';
   } catch (_) { alert('收藏状态保存失败，请检查浏览器存储空间。'); }
 });
+

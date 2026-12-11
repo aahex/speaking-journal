@@ -14,3 +14,6 @@
 
 /* Distinct brand and knowledge section icons. */
 .brand .brand-mark{width:22px;height:22px;padding:3px;border-radius:6px;background:#405d82;color:#fff;stroke-width:1.8;flex:none}.knowledge-i{color:#8075ad}
+
+/* Learning history and the calendar share one responsive row. */
+.db-trend-calendar{display:grid;grid-template-columns:minmax(0,2fr) minmax(270px,1fr);gap:14px;margin-top:14px;align-items:stretch}.db-trend-calendar .db-learning-trend{margin-top:0}.db-calendar-slot{min-width:0}.db-calendar-slot .calendar{height:100%;padding:21px;border:1px solid #e4e9ef;border-radius:12px;background:#fff;align-self:stretch}.db-calendar-slot .calendar-title h2{font-size:15px;color:#2c3d52}.db-calendar-slot .calendar-foot{margin-top:16px}@media(max-width:780px){.db-trend-calendar{grid-template-columns:1fr}.db-calendar-slot .calendar{height:auto}}

@@ -4,6 +4,18 @@ const results=['正确','部分正确','不正确'];
 const ratio=(a,b)=>b?Math.round(a/b*100):null;
 const validScore=r=>typeof r.score==='number'&&Number.isFinite(r.score)&&r.score>=0&&r.score<=10;
 const knownResult=r=>results.includes(r.result);
+// Category tags record observed errors; a missing tag is never evidence of correctness.
+const issueCategories={structure:['句子结构'],grammar:['时态','句子结构','条件与假设','冠词与单复数'],collocation:['动词与介词搭配']};
+function dimensionTrend(records,range={},type=''){
+ const rows=records.filter(r=>r&&typeof r.date==='string'&&(!range.from||r.date>=range.from)&&(!range.to||r.date<=range.to)&&(!type||r.type===type));
+ const days=new Map();
+ for(const r of rows){let d=days.get(r.date);if(!d){d={date:r.date,records:0,eligible:[],scored:[],structure:[],grammar:[],collocation:[],unlabelled:0};days.set(r.date,d)}d.records++;
+  if(r.help!=='独立回答'||!knownResult(r))continue;
+  d.eligible.push(r);if(validScore(r))d.scored.push(r);const tags=Array.isArray(r.categories)?r.categories:[];if(!tags.length)d.unlabelled++;
+  for(const [key,names] of Object.entries(issueCategories))if(names.some(name=>tags.includes(name)))d[key].push(r);
+ }
+ return [...days.values()].sort((a,b)=>a.date.localeCompare(b.date)).map(d=>({...d,correct:d.eligible.filter(r=>r.result==='正确'),avg:d.scored.length?d.scored.reduce((n,r)=>n+r.score,0)/d.scored.length:null}));
+}
 function compute(records,range={}){
  const rows=records.filter(r=>r&&typeof r.date==='string'&&(!range.from||r.date>=range.from)&&(!range.to||r.date<=range.to));
  const independent=rows.filter(r=>r.help==='独立回答'&&knownResult(r));
@@ -22,4 +34,4 @@ function compute(records,range={}){
  const byType=type=>{const rs=independent.filter(r=>r.type===type),n=rs.filter(r=>r.result==='正确').length;return {correct:n,total:rs.length,percent:ratio(n,rs.length)}};
  return {rows,records:rows.length,independent:independent.length,correct,percent:ratio(correct,independent.length),outcome,scored:scored.length,avg,prompted,helpKnown:helps.length,unknownHelp:rows.length-helps.length,excluded:rows.length-independent.length,newCount:rows.filter(r=>r.type==='新题').length,reviewCount:rows.filter(r=>r.type==='复习题').length,newRate:byType('新题'),reviewRate:byType('复习题'),unclassified:rows.filter(r=>!Array.isArray(r.categories)||r.categories.length===0).length,categories:[...categories].map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh-CN')),daily:[...daily.values()].sort((a,b)=>a.date.localeCompare(b.date))};
 }
-return {compute,ratio};});
+return {compute,ratio,dimensionTrend,issueCategories};});

@@ -19,7 +19,7 @@ function dimensionTrend(records,range={},type=''){
 function dimensionSeries(days,metric){
  const labels={score:'表达评分',correct:'首次独立正确率',structure:'句子结构 · 已标注',grammar:'语法问题 · 已标注',collocation:'固定搭配 · 已标注'};
  if(!Object.hasOwn(labels,metric))throw Error('未知分析指标');
- const points=days.slice(-14).reverse().map(d=>({date:d.date,value:metric==='score'?d.avg:metric==='correct'?(d.eligible.length?Math.round(d.correct.length/d.eligible.length*100):null):(d.eligible.length?d[metric].length:null),sample:metric==='score'?d.scored.length:d.eligible.length}));
+ const points=days.slice(-14).map(d=>({date:d.date,value:metric==='score'?d.avg:metric==='correct'?(d.eligible.length?Math.round(d.correct.length/d.eligible.length*100):null):(d.eligible.length?d[metric].length:null),sample:metric==='score'?d.scored.length:d.eligible.length}));
  const values=points.map(p=>p.value).filter(v=>v!==null);
  return {label:labels[metric],unit:metric==='score'?'分':metric==='correct'?'%':'题',max:metric==='score'?10:metric==='correct'?100:Math.max(1,...values),points};
 }

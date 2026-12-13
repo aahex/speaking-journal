@@ -8,7 +8,7 @@ const ChunksUI=(()=>{
  add.addEventListener('click',async()=>{if(!chosen||pending)return;const value=chosen;pending=true;add.disabled=true;try{chunks=ChunksModel.merge(chunks,[value]);await save();window.getSelection()?.removeAllRanges();hide();announce(`已添加表达块：${value}`)}catch(err){announce('添加失败：'+err.message)}finally{pending=false;add.disabled=false}});
  function announce(message){let live=document.getElementById('chunkNotice');if(!live){live=document.createElement('div');live.id='chunkNotice';live.className='chunk-notice';live.setAttribute('role','status');document.body.append(live)}live.textContent=message;clearTimeout(announce.timer);announce.timer=setTimeout(()=>{live.textContent=''},3500)}
  let currentFilter='all';
- const faces={mastered:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 10h.01M15.5 10h.01M8.5 14a4.2 4.2 0 0 0 7 0"/></svg>',learning:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 10h.01M15.5 10h.01M8.5 15c1-.8 2-.8 3.5 0s2.5.8 3.5 0"/></svg>'};
+ const faces={mastered:'<span aria-hidden="true" style="font-size:19px;line-height:1">😊</span>',learning:'<span aria-hidden="true" style="font-size:19px;line-height:1">😖</span>'};
  const statusNames={new:'新加入',learning:'学习中',mastered:'已掌握'};
  function pageView(){
   hide();const sorted=ChunksModel.order(chunks,chunkStatuses,currentFilter), counts={all:chunks.length,new:0,learning:0,mastered:0};for(const phrase of chunks)counts[ChunksModel.status(chunkStatuses,phrase)]++;

@@ -17,7 +17,7 @@ function dimensionTrend(records,range={},type=''){
  return [...days.values()].sort((a,b)=>a.date.localeCompare(b.date)).map(d=>({...d,correct:d.eligible.filter(r=>r.result==='正确'),avg:d.scored.length?d.scored.reduce((n,r)=>n+r.score,0)/d.scored.length:null}));
 }
 function dimensionSeries(days,metric){
- const labels={score:'表达评分',correct:'首次独立正确率',structure:'句子结构 · 已标注',grammar:'语法问题 · 已标注',collocation:'固定搭配 · 已标注'};
+ const labels={score:'表达评分',correct:'首次独立正确率',structure:'结构错误 · 已标注',grammar:'语法错误 · 已标注',collocation:'搭配错误 · 已标注'};
  if(!Object.hasOwn(labels,metric))throw Error('未知分析指标');
  const points=days.slice(-14).map(d=>({date:d.date,value:metric==='score'?d.avg:metric==='correct'?(d.eligible.length?Math.round(d.correct.length/d.eligible.length*100):null):(d.eligible.length?d[metric].length:null),sample:metric==='score'?d.scored.length:d.eligible.length}));
  const values=points.map(p=>p.value).filter(v=>v!==null);
